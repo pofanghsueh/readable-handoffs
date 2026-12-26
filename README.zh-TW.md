@@ -23,7 +23,14 @@ codex plugin marketplace add pofanghsueh/readable-handoffs
 codex plugin add readable-handoffs@readable-handoffs
 ```
 
-接著啟動 Codex，它會顯示「Hooks need review」。選 **Review hooks**，打開「Checking that you can read this message」，看過指令後按 `t` 信任，馬上生效。沒做這一步，外掛不會有任何作用。如果沒跳出詢問，就輸入 `/hooks`。
+如果終端機說 `command not found: codex`，代表你用的是 ChatGPT 桌面 App 裡的 Codex。在 Mac 上，改用 App 裡附的那一份：
+
+```
+/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex plugin marketplace add pofanghsueh/readable-handoffs
+/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex plugin add readable-handoffs@readable-handoffs
+```
+
+接著啟動 Codex，它會顯示「Hooks need review」。選 **Review hooks**，打開「Checking that you can read this message」，看過指令後按 `t` 信任，馬上生效。沒做這一步，外掛不會有任何作用。如果沒跳出詢問，就輸入 `/hooks`。桌面 App 則要重新啟動，再到「設定 > Hooks」裡找（這部分我們沒有實測）。
 
 需要 Python 3.9 以上，macOS 或 Linux。
 
