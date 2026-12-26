@@ -6,11 +6,12 @@ jobs:
   tests:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.10", "3.12", "3.15"]
         include:
-          - { os: ubuntu-latest, python: "3.9" }
+          - { os: ubuntu-24.04, python: "3.9" }   # the newest Ubuntu has no Python 3.9
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
