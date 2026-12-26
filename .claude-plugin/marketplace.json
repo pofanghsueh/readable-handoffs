@@ -1,0 +1,6 @@
+{
+  "name": "readable-handoffs",
+  "description": "Lets people read what AI agents tell each other",
+  "owner": { "name": "readable-handoffs contributors" },
+  "plugins": [{ "name": "readable-handoffs", "source": "./" }]
+}

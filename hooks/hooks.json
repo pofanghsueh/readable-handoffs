@@ -1,0 +1,18 @@
+{
+  "description": "Stops messages between Codex agents that the user could not read",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*(spawn_agent|send_message|followup_task|send_input)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/guard.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking that you can read this message"
+          }
+        ]
+      }
+    ]
+  }
+}

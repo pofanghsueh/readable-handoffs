@@ -1,0 +1,11 @@
+{
+  "name": "readable-handoffs",
+  "version": "0.2.0",
+  "description": "Makes sure you can read what Codex agents tell each other",
+  "author": {
+    "name": "readable-handoffs contributors"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json"
+}
