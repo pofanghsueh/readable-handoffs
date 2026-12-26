@@ -23,7 +23,14 @@ codex plugin marketplace add pofanghsueh/readable-handoffs
 codex plugin add readable-handoffs@readable-handoffs
 ```
 
-Then start Codex. It says "Hooks need review". Choose **Review hooks**, open "Checking that you can read this message", look at the command, and press `t` to trust it. It works at once. Without this step the plugin does nothing. If the question does not appear, type `/hooks`.
+If the terminal says `command not found: codex`, you use Codex inside the ChatGPT desktop app. On a Mac, use the copy in the app:
+
+```
+/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex plugin marketplace add pofanghsueh/readable-handoffs
+/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex plugin add readable-handoffs@readable-handoffs
+```
+
+Then start Codex. It says "Hooks need review". Choose **Review hooks**, open "Checking that you can read this message", look at the command, and press `t` to trust it. It works at once. Without this step the plugin does nothing. If the question does not appear, type `/hooks`. In the desktop app, restart the app and look under Settings > Hooks (we did not test this part).
 
 You need Python 3.9 or newer, on macOS or Linux.
 
