@@ -14,6 +14,8 @@ main sends "Read handoffs/1226-1632/main-to-north-1.md"      → sent
 
 You keep using Codex as it is: no patched version, no proxy, nothing is decrypted.
 
+**If you use Codex only in the terminal, look at [the cheaper way](#other-ways) first.** It changes a setting and needs no plugin.
+
 ## Install
 
 In a terminal:
@@ -65,6 +67,8 @@ The text of a message is encrypted, but its length is not. A message passes only
 - In the last round we also compared the record with the logs: every sender, receiver and text was right, and no subagent opened a file meant for another one. An earlier round had found two reports recorded under each other's name; that is fixed and has its own test.
 - Installing the plugin and trusting the hook were tested in an empty Codex folder with a made-up model server: before the trust step the hook did not run, and right after it an encrypted message was stopped. The nine runs above used the real model and a command-line option in place of the trust step.
 
+On 27 December 2026 we repeated a small job with Codex 0.180.0-alpha.5.1. Codex still encrypts these messages, and the plugin still works: all 14 messages and reports of 2 runs were readable.
+
 ## Limits
 
 - **It costs tokens and time.** On a very small job Codex used about 1.8 times as many tokens, most of them cached, and took about 1.8 times as long.
@@ -75,6 +79,34 @@ The text of a message is encrypted, but its length is not. A message passes only
 - Agents' private reasoning is not covered.
 
 ## Other ways
+
+**Use the older multi-agent version of Codex.** It does not encrypt these messages. Codex picks the version for each model from its list of models, and you can give it a changed list. This was described in [openai/codex#70943](https://github.com/openai/codex/issues/70943). In the terminal:
+
+```
+codex debug models --bundled | jq '(.models) |= map(.multi_agent_version = "v1")' > ~/.codex/models-v1.json
+```
+
+Then in `~/.codex/config.toml`, with your own model and the full path of the file:
+
+```
+model = "gpt-6-luna"
+model_catalog_json = "/Users/you/.codex/models-v1.json"
+
+[features]
+multi_agent_v2 = false
+```
+
+We tried the same small job, with the settings given for one run only:
+
+| | Readable | Tokens | Time |
+|---|---|---|---|
+| Nothing changed, 1 run | 2 of 7 | 180k | 28 s |
+| Older version, 2 runs | **12 of 12** | **126k and 139k** | 22 and 32 s |
+| This plugin, 2 runs | **14 of 14** | 310k and 296k | 41 and 44 s |
+
+- It is not an official setting and may stop working with any update. Make the list again after each update, or you will miss new models.
+- Set `model` yourself. Without it Codex chose a model that our account may not use, and stopped.
+- You lose what is new in the newer version. We did not test the desktop app.
 
 [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) has an option that removes the encryption itself. That costs no extra tokens, but all your Codex traffic has to go through the proxy.
 

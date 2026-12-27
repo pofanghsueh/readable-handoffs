@@ -14,6 +14,8 @@ main 送出「Read handoffs/1226-1632/main-to-north-1.md」→ 送出
 
 照常使用原本的 Codex 就好：不必換成修改版、不必走代理，也沒有解密任何東西。
 
+**如果你只在終端機用 Codex，請先看[比較省的做法](#其他做法)。** 只要改設定，不必裝外掛。
+
 ## 安裝
 
 在終端機執行：
@@ -65,6 +67,8 @@ Codex: 2 subagents, 7 messages and reports, 7 readable
 - 最後一輪還把紀錄和原始日誌比對：寄件人、收件人和內容全部正確，也沒有子代理打開給別人的檔案。更早的一輪曾把兩份回報的寄件人弄反，已修正並加上測試。
 - 安裝和信任 hook 都在空白的 Codex 資料夾測過，用的是自製的假模型：信任之前 hook 不會執行，信任之後加密訊息立刻被擋下。上面 9 次任務用的是真的模型，並以指令參數代替信任步驟。
 
+2026 年 12 月 27 日，我們用 Codex 0.180.0-alpha.5.1 重做了一個小任務。Codex 仍然會加密這些訊息，外掛也仍然有效：2 次共 14 則訊息和回報全部看得懂。
+
 ## 限制
 
 - **會多用 token 和時間。** 很小的任務約用掉 1.8 倍 token（大多是快取），時間也約 1.8 倍。
@@ -75,6 +79,34 @@ Codex: 2 subagents, 7 messages and reports, 7 readable
 - 不包含 agent 的內部推理。
 
 ## 其他做法
+
+**改用 Codex 舊版的多代理功能。** 舊版不會加密這些訊息。Codex 依照模型清單決定每個模型用哪一版，而你可以給它一份改過的清單。這個做法來自 [openai/codex#70943](https://github.com/openai/codex/issues/70943)。在終端機執行：
+
+```
+codex debug models --bundled | jq '(.models) |= map(.multi_agent_version = "v1")' > ~/.codex/models-v1.json
+```
+
+再到 `~/.codex/config.toml` 加上這些，模型和檔案的完整路徑換成你自己的：
+
+```
+model = "gpt-6-luna"
+model_catalog_json = "/Users/you/.codex/models-v1.json"
+
+[features]
+multi_agent_v2 = false
+```
+
+我們用同一個小任務試過，設定只套用在那幾次執行：
+
+| | 看得懂 | token | 時間 |
+|---|---|---|---|
+| 什麼都不改，1 次 | 2/7 | 18 萬 | 28 秒 |
+| 舊版功能，2 次 | **12/12** | **12.6 萬、13.9 萬** | 22、32 秒 |
+| 這個外掛，2 次 | **14/14** | 31 萬、29.6 萬 | 41、44 秒 |
+
+- 這不是官方支援的設定，任何一次更新都可能讓它失效。每次更新後要重新產生清單，否則看不到新模型。
+- 一定要自己指定 `model`。沒指定時，Codex 選了我們帳號不能用的模型，直接停止。
+- 會失去新版多代理的新功能。桌面 App 我們沒測過。
 
 [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) 有個選項可以直接移除加密，不會多用 token，但你所有的 Codex 流量都要經過那個代理。
 
