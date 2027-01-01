@@ -25,7 +25,7 @@ main 送出「Read handoffs/1226-1632/main-to-north-1.md」→ 送出
 non_code_mode_only = false
 ```
 
-agent 會改成從腳本裡送出訊息，而 Codex 不會加密這種訊息。這個做法來自 [openai/codex#28058](https://github.com/openai/codex/issues/28058#issuecomment-8241687708) 裡一位使用者的留言。2027 年 1 月 1 日，我們用 Codex 0.180.0-alpha.5.1 和 `gpt-6-luna` 試了一個小任務，有 2 個子代理：
+agent 會改成從腳本裡送出訊息，而 Codex 不會加密這種訊息，[Codex 自己的一個測試](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/tests/suite/code_mode_agent_message_tests.rs)就在檢查這件事。我們是從 openai/codex#28058 的一則留言得知這個設定，那則留言現在已經看不到了。2027 年 1 月 1 日，我們用 Codex 0.180.0-alpha.5.1 和 `gpt-6-luna` 試了一個小任務，有 2 個子代理：
 
 | | 看得懂的訊息和回報 | token | 時間 |
 |---|---|---|---|
