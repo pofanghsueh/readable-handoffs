@@ -128,6 +128,36 @@ class Codex(Case):
         code, r = self.run_check()
         self.assertEqual((code, [m['status'] for m in r['messages']]), (0, ['readable']))
 
+    def arrival(self, at, author, to, text=None, kind='NEW_TASK', secret=None):
+        content = [dict(type='input_text', text=f'Message Type: {kind}\nTask name: {to}\nSender: {author}\nPayload:\n' + (text or ''))]
+        if secret:
+            content.append(dict(type='encrypted_content', encrypted_content=secret))
+        return dict(type='response_item', timestamp=stamp(self.now + at),
+                    payload=dict(type='agent_message', id=f'amsg-{at}', author=author, recipient=to, content=content))
+
+    def test_messages_sent_from_a_script(self):
+        task = dict(type='response_item', timestamp=stamp(self.now), payload=dict(type='message', role='user', content=[dict(type='input_text', text='Check both files')]))
+        brief, reply = self.arrival(10, '/root', '/root/north', 'Check north.csv'), self.arrival(50, '/root/north', '/root', 'Total 12', 'MESSAGE')
+        report = dict(type='event_msg', timestamp=stamp(self.now + 60), payload=dict(type='task_complete', turn_id='t1', last_agent_message='Done'))
+        self.codex_log('root', extra=[task, reply, self.arrival(60, '/root/north', '/root', 'Done', 'FINAL_ANSWER')])
+        self.codex_log('kid', parent='root', path='/root/north', extra=[task, brief, report])
+        code, out = self.run_check()
+        self.assertEqual((code, [(m['sender'], m['to'], m['status'], m['kind']) for m in out['messages']]),
+                         (0, [('main', 'north', 'readable', 'message'), ('north', 'main', 'readable', 'message'), ('north', 'main', 'readable', 'report')]))
+        target = self.project / 'talk.md'
+        self.run_check('--save', str(target))
+        saved = target.read_text()
+        self.assertIn('main → north\n\nCheck north.csv', saved)
+        self.assertNotIn('Check both files', saved)
+
+    def test_a_message_that_was_sent_and_arrived_counts_once(self):
+        twice = [(8, 'send_message', dict(target='north', message='Go on')), (20, 'send_message', dict(target='north', message='Go on'))]
+        self.codex_log('root', [(5, 'spawn_agent', dict(task_name='north', message=token(300)))] + twice)
+        self.codex_log('kid', parent='root', path='/root/north',
+                       extra=[self.arrival(6, '/root', '/root/north', secret=token(300)), self.arrival(9, '/root', '/root/north', 'Go on'), self.arrival(21, '/root', '/root/north', 'Go on')])
+        code, out = self.run_check()
+        self.assertEqual((code, [m['status'] for m in out['messages']]), (1, ['not readable', 'readable', 'readable']))
+
     def test_broken_last_line(self):
         self.job()
         log = next(self.codex.rglob('*root.jsonl'))

@@ -1,6 +1,6 @@
 {
   "name": "readable-handoffs",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Makes sure you can read what Codex agents tell each other",
   "author": {
     "name": "readable-handoffs contributors"

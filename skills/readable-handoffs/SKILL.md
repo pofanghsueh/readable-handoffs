@@ -17,4 +17,15 @@ It reads the local logs of Codex and Claude Code, finds the newest job in this f
 
 Give the user the counts, anything that is not readable, and the path of the saved file. Do not copy the conversation into your answer unless they ask.
 
-If messages in Codex are not readable, the hook of this plugin did not run. Tell the user to open `/hooks` in Codex, review the hook named "Checking that you can read this message", and trust it. Messages that were already sent stay unreadable: they are encrypted, and this tool does not decrypt anything.
+If messages in Codex are not readable, tell the user about the two ways to change that, and let them choose. Do not change their settings yourself unless they ask.
+
+1. Two lines in `~/.codex/config.toml`, then start Codex again. A line `multi_agent_v2 = ...` under `[features]` has to go first.
+
+   ```toml
+   [features.multi_agent_v2]
+   non_code_mode_only = false
+   ```
+
+2. The hook of this plugin, which did not run: open `/hooks` in Codex, review the hook named "Checking that you can read this message", and trust it.
+
+Messages that were already sent stay unreadable: they are encrypted, and this tool does not decrypt anything.
