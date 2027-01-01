@@ -25,7 +25,7 @@ Put this in `~/.codex/config.toml` and start Codex again:
 non_code_mode_only = false
 ```
 
-Agents then send their messages from inside a script, and Codex does not encrypt them there. A user described this in [openai/codex#28058](https://github.com/openai/codex/issues/28058#issuecomment-8241687708). On 1 January 2027 we tried it with Codex 0.180.0-alpha.5.1 and `gpt-6-luna` on a small job with 2 subagents:
+Agents then send their messages from inside a script, and Codex does not encrypt them there. [One of Codex's own tests](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/tests/suite/code_mode_agent_message_tests.rs) checks this. We learned about the setting from a comment in openai/codex#28058 that is no longer there. On 1 January 2027 we tried it with Codex 0.180.0-alpha.5.1 and `gpt-6-luna` on a small job with 2 subagents:
 
 | | Readable messages and reports | Tokens | Time |
 |---|---|---|---|
