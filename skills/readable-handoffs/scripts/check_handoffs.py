@@ -128,7 +128,7 @@ def codex_messages(logs, root):
                 depth[i] = depth[codex_parent(logs[i][0])] + 1
     # A subagent's log can start with a copy of its parent's records. Reading the
     # logs from the root down and keeping the first copy gives each record its real owner.
-    best, plain, refused = {}, [], set()
+    best, plain, arrived, refused = {}, [], {}, set()
     for i in sorted(family, key=lambda i: (depth[i], i)):
         for record in read_log(logs[i][1]):
             p = record.get('payload') or {}
@@ -150,11 +150,27 @@ def codex_messages(logs, root):
             elif p.get('type') == 'task_complete':
                 text = p.get('last_agent_message') if i != root else None
                 best.setdefault(p.get('turn_id') or (i, row['time']), dict(row, to=names[codex_parent(logs[i][0])] if i != root else '', text=text, kind='report'))
+            elif p.get('type') == 'agent_message' and p.get('author') and p.get('recipient'):
+                # What an agent received. Final answers are left out: they are the reports above.
+                parts = [c for c in p.get('content') or [] if isinstance(c, dict)]
+                about, _, text = ''.join(c.get('text') or '' for c in parts).partition('\nPayload:\n')
+                if text.strip() and 'FINAL_ANSWER' not in about and not any(c.get('encrypted_content') for c in parts):
+                    arrived.setdefault(p.get('id') or (p['author'], p['recipient'], text),
+                                       dict(row, sender=short(p['author']), to=short(p['recipient']), text=text))
             elif i != root and p.get('type') == 'message' and p.get('role') == 'user':
                 text = ''.join(c.get('text', '') for c in p.get('content') or [])
                 if text and not text.startswith('<'):
                     plain.append(dict(row, sender='main', to=names[i], text=text))
     rows = [m for key, m in best.items() if m['text'] and key not in refused]  # the hook stopped the others
+    # With `non_code_mode_only = false` agents send from inside a script, so the logs have no
+    # call to read for that message, but its text is where it arrived.
+    sent = [(m['sender'], m['to'], m['text'].strip()) for m in rows if m['kind'] == 'message']
+    for m in arrived.values():
+        same = (m['sender'], m['to'], m['text'].strip())
+        if same in sent:
+            sent.remove(same)
+        else:
+            rows.append(m)
     if not any(m['kind'] == 'message' for m in rows):
         rows += plain  # older multi-agent version: messages arrive as plain text in the subagent's own log
     return sorted(rows, key=lambda m: m['time']), len(family) - 1
